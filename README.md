@@ -1,4 +1,4 @@
-# Project Report: Emergency Vehicle Green Corridor System
+# Emergency Vehicle Green Corridor System
 
 **Course:** B.Tech Computer Science & Engineering — Data Structures & Algorithms  
 **Technology Stack:** C (C11), Data Structures & Algorithms, WinSock2 HTTP Server, HTML5, CSS3, JavaScript, CSV File Handling
