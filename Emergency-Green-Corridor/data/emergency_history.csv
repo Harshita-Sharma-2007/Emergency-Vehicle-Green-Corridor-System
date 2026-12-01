@@ -1,0 +1,2 @@
+request_id,vehicle_id,vehicle_type,start_intersection,dest_intersection,hospital_id,priority,status,total_distance_km,total_time_sec,path_length,signals_changed,normal_wait_sec,corridor_wait_sec,time_saved_sec,reroute_count,route_path
+1,101,Ambulance,0,5,1,4,0,0.00,0,0,0,0,0,0,0,

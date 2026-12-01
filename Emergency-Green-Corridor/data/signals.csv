@@ -1,0 +1,19 @@
+id,name,has_signal,is_hospital,x_coord,y_coord,base_state
+0,Central Square,1,0,200,500,RED
+1,North Station,1,0,220,260,YELLOW
+2,University Gate,0,0,380,150,RED
+3,Civic Center,1,0,400,420,RED
+4,Old Market,1,0,350,680,YELLOW
+5,City General Hospital,1,1,560,220,GREEN
+6,Tech Park Gate,1,0,560,480,RED
+7,Stadium Cross,0,0,520,760,RED
+8,River Bridge East,1,0,720,360,GREEN
+9,Botanical Garden,0,0,720,140,RED
+10,Ring Road North,1,0,840,220,YELLOW
+11,Industrial Hub,1,0,740,620,GREEN
+12,St. Jude Trauma Center,1,1,880,460,RED
+13,Airport Express Way,0,0,920,720,RED
+14,South Market,1,0,600,880,GREEN
+15,Harbor View,0,0,240,860,RED
+16,West End Plaza,1,0,100,680,YELLOW
+17,Metro Heart Institute,1,1,120,360,GREEN

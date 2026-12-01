@@ -1,0 +1,30 @@
+============================================================
+        EMERGENCY VEHICLE GREEN CORRIDOR JOURNEY REPORT     
+============================================================
+Request ID               : #1
+Emergency Vehicle ID     : AMB-701
+Vehicle Type             : Cardiac Unit
+Priority Level           : CRITICAL
+Status                   : ACTIVE
+Source Intersection      : [4] Old Market
+Destination              : [12] St. Jude Trauma Center (Hospital: St. Jude Trauma Center)
+Reroutes Triggered       : 1
+------------------------------------------------------------
+Total Distance           : 5.10 km
+Estimated Travel Time    : 465 sec (7.8 min)
+Number of Intersections  : 4
+Traffic Signals on Route : 3
+Number of Signal Changes : 2
+Normal Signal Wait Time  : 58 sec
+Green Corridor Wait Time : 0 sec
+Estimated Time Saved     : 58 sec (1.0 min)
+------------------------------------------------------------
+Selected Route:
+   1. [ 4] Old Market               [SIGNAL]
+       |-- Road #12 Stadium Road         (1.40 km, 115s)
+   2. [ 7] Stadium Cross            
+       |-- Road #19 East Stadium Road    (2.20 km, 240s)
+   3. [11] Industrial Hub           [SIGNAL]
+       |-- Road #25 Industrial Trauma    (1.50 km, 110s)
+   4. [12] St. Jude Trauma Center   [SIGNAL]
+============================================================

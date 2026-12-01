@@ -1,0 +1,32 @@
+============================================================
+        EMERGENCY VEHICLE GREEN CORRIDOR JOURNEY REPORT     
+============================================================
+Request ID               : #1
+Emergency Vehicle ID     : AMB-101
+Vehicle Type             : Cardiac Unit
+Priority Level           : CRITICAL
+Status                   : ACTIVE
+Source Intersection      : [4] Old Market
+Destination              : [12] St. Jude Trauma Center (Hospital: St. Jude Trauma Center)
+Reroutes Triggered       : 0
+------------------------------------------------------------
+Total Distance           : 5.60 km
+Estimated Travel Time    : 440 sec (7.3 min)
+Number of Intersections  : 5
+Traffic Signals on Route : 5
+Number of Signal Changes : 4
+Normal Signal Wait Time  : 128 sec
+Green Corridor Wait Time : 0 sec
+Estimated Time Saved     : 128 sec (2.1 min)
+------------------------------------------------------------
+Selected Route:
+   1. [ 4] Old Market               [SIGNAL]
+       |-- Road #11 Heritage Street      (1.80 km, 160s)
+   2. [ 3] Civic Center             [SIGNAL]
+       |-- Road #10 Tech Corridor        (1.10 km, 85s)
+   3. [ 6] Tech Park Gate           [SIGNAL]
+       |-- Road #17 Riverfront Drive     (1.40 km, 105s)
+   4. [ 8] River Bridge East        [SIGNAL]
+       |-- Road #22 Trauma Express       (1.30 km, 90s)
+   5. [12] St. Jude Trauma Center   [SIGNAL]
+============================================================

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Vehicle Green Corridor System</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-badge">GC</div>
+        <div>
+          <div class="brand-title">Green Corridor</div>
+          <div class="brand-sub">Emergency Traffic Control</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-section="dashboard">Dashboard</button>
+        <button class="nav-btn" data-section="planner">Route Planner</button>
+        <button class="nav-btn" data-section="signals">Traffic Signal Monitor</button>
+        <button class="nav-btn" data-section="roads">Road Management</button>
+        <button class="nav-btn" data-section="requests">Emergency Requests</button>
+        <button class="nav-btn" data-section="reports">Journey Reports</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="server-pill">
+          <span class="dot-live"></span>
+          <span>C11 Backend Connected</span>
+        </div>
+        <button id="btn-reset-demo" class="btn btn-outline btn-sm" title="Reset roads and clear requests">
+          Reset Simulation
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Operations Dashboard</h1>
+          <p id="page-subtitle">Real-time graph routing, priority dispatch, and green corridor control</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-quick-dispatch" class="btn btn-green">Dispatch Next Priority</button>
+          <button id="btn-refresh" class="btn btn-outline">Refresh Data</button>
+        </div>
+      </header>
+
+      <!-- Live Notification Banner -->
+      <div id="toast-banner" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- SECTION 1: DASHBOARD -->
+      <section id="sec-dashboard" class="panel-section active">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Emergency Requests</span>
+            <strong id="stat-total-req" class="stat-value">0</strong>
+            <span id="stat-pending-sub" class="stat-meta">0 pending in queue</span>
+          </div>
+          <div class="stat-card accent-red">
+            <span class="stat-label">Active Emergency Vehicles</span>
+            <strong id="stat-active-veh" class="stat-value">0</strong>
+            <span class="stat-meta">Currently en route</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Available Roads</span>
+            <strong id="stat-avail-roads" class="stat-value">0</strong>
+            <span id="stat-total-roads-sub" class="stat-meta">of 0 total roads</span>
+          </div>
+          <div class="stat-card accent-red">
+            <span class="stat-label">Blocked Roads</span>
+            <strong id="stat-blocked-roads" class="stat-value">0</strong>
+            <span class="stat-meta">Dynamic closures</span>
+          </div>
+          <div class="stat-card accent-green">
+            <span class="stat-label">Active Green Corridors</span>
+            <strong id="stat-active-corridors" class="stat-value">0</strong>
+            <span id="stat-signals-sub" class="stat-meta">0 city signals</span>
+          </div>
+        </div>
+
+        <div class="dashboard-split">
+          <!-- City Graph Map (Live SVG from C Graph) -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>City Road Network &amp; Active Corridors</h2>
+                <p class="card-sub">Live adjacency network (18 intersections, 30 roads, 3 hospitals)</p>
+              </div>
+              <div class="map-legend">
+                <span class="legend-item"><i class="swatch sw-open"></i> Open Road</span>
+                <span class="legend-item"><i class="swatch sw-corridor"></i> Green Corridor</span>
+                <span class="legend-item"><i class="swatch sw-blocked"></i> Blocked</span>
+                <span class="legend-item"><i class="swatch sw-hospital"></i> Hospital</span>
+              </div>
+            </div>
+            <div class="map-wrap">
+              <svg id="city-map-svg" viewBox="0 0 1000 960" role="img" aria-label="City Road Network Map"></svg>
+            </div>
+          </div>
+
+          <!-- Right column: Active Emergencies & Priority Queue Overview -->
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header">
+                <h2>Active Green Corridors</h2>
+              </div>
+              <div id="dash-active-list" class="list-container"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Pending Priority Queue</h2>
+              </div>
+              <div id="dash-queue-list" class="list-container"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ROUTE PLANNER -->
+      <section id="sec-planner" class="panel-section">
+        <div class="card">
+          <div class="card-header">
+            <h2>Smart Route Optimization (Dijkstra + BFS)</h2>
+            <p class="card-sub">Compute fastest travel-time path, green corridor savings, and BFS alternate detours</p>
+          </div>
+
+          <form id="route-planner-form" class="form-grid">
+            <div class="field">
+              <label for="plan-src">Starting Intersection</label>
+              <select id="plan-src" required></select>
+            </div>
+            <div class="field">
+              <label for="plan-dest">Destination Intersection / Hospital</label>
+              <select id="plan-dest" required></select>
+            </div>
+            <div class="field">
+              <label for="plan-priority">Emergency Priority</label>
+              <select id="plan-priority">
+                <option value="4">CRITICAL (Level 4)</option>
+                <option value="3">HIGH (Level 3)</option>
+                <option value="2">MEDIUM (Level 2)</option>
+                <option value="1">LOW (Level 1)</option>
+              </select>
+            </div>
+            <div class="field field-actions">
+              <button type="submit" class="btn btn-navy">Find Fastest Route</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="planner-results" class="planner-results hidden">
+          <div class="planner-grid">
+            <div class="card">
+              <div class="card-header">
+                <h2>Fastest Route (Dijkstra + Min Heap)</h2>
+                <span id="plan-status-badge" class="badge badge-green">FOUND</span>
+              </div>
+              <div id="plan-primary-summary" class="metric-row"></div>
+              <div id="plan-corridor-sim" class="sim-box"></div>
+              <ol id="plan-primary-steps" class="route-steps"></ol>
+            </div>
+
+            <div class="stack-col">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Minimum-Edge Path (BFS + Queue)</h2>
+                </div>
+                <div id="plan-bfs-summary"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Alternate Routes Available</h2>
+                </div>
+                <div id="plan-alternates-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: TRAFFIC SIGNAL MONITOR -->
+      <section id="sec-signals" class="panel-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Traffic Signal Monitor</h2>
+              <p class="card-sub">Preempted corridor intersections lock GREEN (0s wait) while normal signals cycle</p>
+            </div>
+            <button id="btn-cycle-signals" class="btn btn-navy">Advance Normal Signal Cycle</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Intersection Name</th>
+                  <th>Base Cycle</th>
+                  <th>Live Signal Status</th>
+                  <th>Normal Wait</th>
+                  <th>Green Corridor Status</th>
+                </tr>
+              </thead>
+              <tbody id="signals-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: ROAD MANAGEMENT -->
+      <section id="sec-roads" class="panel-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>City Road Network Management</h2>
+              <p class="card-sub">Block or unblock roads to simulate accidents/construction and trigger automatic rerouting</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Road Name</th>
+                  <th>Connections</th>
+                  <th>Distance</th>
+                  <th>Travel Time</th>
+                  <th>Availability</th>
+                  <th>Reason</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="roads-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: EMERGENCY REQUESTS -->
+      <section id="sec-requests" class="panel-section">
+        <div class="card">
+          <div class="card-header">
+            <h2>Register Emergency Vehicle</h2>
+            <p class="card-sub">Requests enter the Max-Heap Priority Queue ordered by urgency and arrival order</p>
+          </div>
+          <form id="register-vehicle-form" class="form-grid form-grid-5">
+            <div class="field">
+              <label for="reg-veh-id">Vehicle ID</label>
+              <input id="reg-veh-id" type="text" placeholder="e.g. AMB-101" maxlength="20" required>
+            </div>
+            <div class="field">
+              <label for="reg-veh-type">Vehicle Type</label>
+              <select id="reg-veh-type">
+                <option value="Ambulance">Ambulance</option>
+                <option value="Cardiac Unit">Cardiac Unit</option>
+                <option value="Trauma Ambulance">Trauma Ambulance</option>
+                <option value="Fire Truck">Fire Truck</option>
+                <option value="Police Escort">Police Escort</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reg-start">Starting Intersection</label>
+              <select id="reg-start" required></select>
+            </div>
+            <div class="field">
+              <label for="reg-hospital">Destination Hospital</label>
+              <select id="reg-hospital" required></select>
+            </div>
+            <div class="field">
+              <label for="reg-priority">Emergency Priority</label>
+              <select id="reg-priority">
+                <option value="4">CRITICAL</option>
+                <option value="3">HIGH</option>
+                <option value="2">MEDIUM</option>
+                <option value="1">LOW</option>
+              </select>
+            </div>
+            <div class="field-full-actions">
+              <label class="checkbox-inline">
+                <input id="reg-auto-dispatch" type="checkbox">
+                Immediately dispatch top-priority request after registration
+              </label>
+              <button type="submit" class="btn btn-red">Register Emergency Vehicle</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Pending Priority Queue (Max-Heap Order)</h2>
+            <button id="btn-dispatch-pq" class="btn btn-green">Dispatch Highest Priority</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Queue Rank</th>
+                  <th>Req ID</th>
+                  <th>Vehicle</th>
+                  <th>Type</th>
+                  <th>Priority</th>
+                  <th>Source</th>
+                  <th>Destination Hospital</th>
+                </tr>
+              </thead>
+              <tbody id="pq-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>All Emergency Requests</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Req ID</th>
+                  <th>Vehicle</th>
+                  <th>Priority</th>
+                  <th>Route Endpoints</th>
+                  <th>Distance / Time</th>
+                  <th>Time Saved</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="requests-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: JOURNEY REPORTS -->
+      <section id="sec-reports" class="panel-section">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Journey Report &amp; Waiting Time Comparison</h2>
+              <p class="card-sub">Inspect journey metrics and export report files directly via C file handling</p>
+            </div>
+            <div class="report-controls">
+              <select id="report-req-select"></select>
+              <button id="btn-save-report" class="btn btn-navy">Save Report to Disk</button>
+            </div>
+          </div>
+
+          <div id="report-detail-body">
+            <p class="empty-msg">Register and dispatch an emergency vehicle to generate a journey report.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/script.js"></script>
+</body>
+</html>

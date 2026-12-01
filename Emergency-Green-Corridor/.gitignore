@@ -1,0 +1,8 @@
+# Compiled binaries & object files
+*.exe
+*.o
+*.out
+
+# Generated test outputs (keep folder structure)
+!reports/.gitkeep
+!screenshots/.gitkeep
